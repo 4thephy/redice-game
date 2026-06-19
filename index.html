@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>성실한 생활을 돕는 AI 로봇 주사위 대결</title>
+  <meta name="description" content="초등학교 3학년 도덕: 인공지능 로봇과 함께하는 성실한 생활을 배우는 주사위 보드게임">
+  
+  <!-- Jua Font from Google Fonts for kid-friendly aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sound Control (Floating Button) -->
+  <button id="sound-toggle-btn" class="sound-btn" onclick="toggleMute()" aria-label="음소거 토글">
+    <span class="icon">🔊</span>
+  </button>
+
+  <div class="game-container">
+    <div class="game-layout-wrapper">
+      <div class="game-main-content">
+        <!-- 0. MODE SELECTION SCREEN (모드 선택 화면) -->
+        <div id="screen-mode-select" class="screen active">
+          <div class="header-logo">
+            <div class="robot-avatar-mini animate-bounce-slow">
+              <svg class="mini-robot" viewBox="0 0 100 100">
+                <rect x="25" y="25" width="50" height="40" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/>
+                <rect x="35" y="35" width="30" height="20" rx="5" fill="#0f172a"/>
+                <circle cx="43" cy="45" r="4" fill="#38bdf8" class="eye-glow"/>
+                <circle cx="57" cy="45" r="4" fill="#38bdf8" class="eye-glow"/>
+                <line x1="40" x2="60" y1="60" y2="60" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+                <rect x="45" y="10" width="10" height="15" fill="#0284c7"/>
+                <circle cx="50" cy="8" r="6" fill="#f43f5e"/>
+                <rect x="15" y="40" width="10" height="15" rx="3" fill="#0284c7"/>
+                <rect x="75" y="40" width="10" height="15" rx="3" fill="#0284c7"/>
+              </svg>
+            </div>
+            <h1>AI 로봇과 함께하는 성실한 생활</h1>
+            <p class="subtitle">도덕 시간! 혼자 또는 친구와 함께 재미있게 배워봐요</p>
+          </div>
+
+          <div class="mode-options">
+            <button class="btn btn-mode single" onclick="selectPlayMode('single')">
+              <span class="emoji">🤖</span>
+              <span class="title">혼자하기</span>
+              <span class="desc">AI 컴퓨터 로봇과 대결하며 공부해요!</span>
+            </button>
+            <button class="btn btn-mode multi" onclick="selectPlayMode('multi')">
+              <span class="emoji">👥</span>
+              <span class="title">함께하기</span>
+              <span class="desc">친구와 1:1 대결을 펼치고 랭킹에 도전해요!</span>
+            </button>
+          </div>
+
+          <!-- Nickname Input Section (Initially Hidden) -->
+          <div id="nickname-input-box" class="nickname-input-box hidden">
+            <h3>이름 입력</h3>
+            <p>게임과 랭킹 보드에 표시될 이름을 입력해 주세요.</p>
+            <div class="nickname-input-row">
+              <input type="text" id="lobby-nickname-input" placeholder="이름 입력 (예: 김철수)" maxlength="8">
+              <button class="btn btn-success" onclick="joinLobby()">입장하기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. DIFFICULTY SCREEN (난이도 선택 화면) -->
+        <div id="screen-difficulty" class="screen">
+      <div class="header-logo">
+        <div class="robot-avatar-mini animate-bounce-slow">
+          <svg class="mini-robot" viewBox="0 0 100 100">
+            <rect x="25" y="25" width="50" height="40" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/>
+            <rect x="35" y="35" width="30" height="20" rx="5" fill="#0f172a"/>
+            <circle cx="43" cy="45" r="4" fill="#38bdf8" class="eye-glow"/>
+            <circle cx="57" cy="45" r="4" fill="#38bdf8" class="eye-glow"/>
+            <line x1="40" x2="60" y1="60" y2="60" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+            <rect x="45" y="10" width="10" height="15" fill="#0284c7"/>
+            <circle cx="50" cy="8" r="6" fill="#f43f5e"/>
+            <rect x="15" y="40" width="10" height="15" rx="3" fill="#0284c7"/>
+            <rect x="75" y="40" width="10" height="15" rx="3" fill="#0284c7"/>
+          </svg>
+        </div>
+        <h1>AI 로봇과 함께하는 성실한 생활</h1>
+        <p class="subtitle">도덕 시간! 로봇에게 시켜야 할 일과 스스로 해야 할 일을 배워봐요</p>
+      </div>
+
+      <div class="intro-box">
+        <h3>🎲 게임 규칙 소개</h3>
+        <ul>
+          <li>🤖 컴퓨터와 차례를 나누어 총 <strong>5회(5라운드)</strong> 대결합니다.</li>
+          <li>🎯 처음에는 주사위를 굴려 <strong>높은 숫자가 나오는 사람이 먼저 시작</strong>합니다.</li>
+          <li>🎲 주사위 눈이 <strong>짝수(2, 4, 6)</strong>가 나오면 로봇에게 <strong>시키고 싶은 일(성실하게 생활하도록 돕는 보조 행동)</strong>을 주사위 글자 수에 맞추어 적거나 고릅니다.</li>
+          <li>🚫 주사위 눈이 <strong>홀수(1, 3, 5)</strong>가 나오면 로봇에게 <strong>시켜서는 안 되는 일(나의 주도성/성실을 해치는 행동)</strong>을 주사위 글자 수에 맞추어 적거나 고릅니다.</li>
+        </ul>
+      </div>
+
+      <div class="difficulty-options">
+        <button class="btn btn-difficulty easy" onclick="selectDifficulty('easy')">
+          <span class="emoji">⭐</span>
+          <span class="title">쉬운 단계</span>
+          <span class="desc">카드를 골라 글자 수를 알맞게 조립해요!</span>
+        </button>
+        <button class="btn btn-difficulty hard" onclick="selectDifficulty('hard')">
+          <span class="emoji">🔥</span>
+          <span class="title">어려운 단계</span>
+          <span class="desc">글자 수에 맞춰 생각한 말을 직접 타이핑해요!</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. TURN DECISION SCREEN (순서 결정 화면) -->
+    <div id="screen-turn-decide" class="screen">
+      <h2>🎲 선공/후공 정하기!</h2>
+      <p class="instruction">주사위를 굴려 더 높은 숫자가 나오는 사람이 먼저 시작합니다!</p>
+
+      <div class="turn-dice-arena">
+        <!-- Player Dice Decider -->
+        <div class="decide-card player">
+          <h3>나 (학생)</h3>
+          <div class="dice-wrapper">
+            <div id="dice-decide-player" class="dice-3d">
+              <div class="face front">1</div>
+              <div class="face back">6</div>
+              <div class="face right">2</div>
+              <div class="face left">5</div>
+              <div class="face top">3</div>
+              <div class="face bottom">4</div>
+            </div>
+          </div>
+          <p id="decide-val-player" class="roll-result-val">-</p>
+          <button id="btn-roll-decide-player" class="btn btn-primary" onclick="rollDecidePlayer()">주사위 굴리기</button>
+        </div>
+
+        <div class="versus-divider">VS</div>
+
+        <!-- Computer Dice Decider -->
+        <div class="decide-card computer">
+          <h3>컴퓨터</h3>
+          <div class="dice-wrapper">
+            <div id="dice-decide-computer" class="dice-3d">
+              <div class="face front">1</div>
+              <div class="face back">6</div>
+              <div class="face right">2</div>
+              <div class="face left">5</div>
+              <div class="face top">3</div>
+              <div class="face bottom">4</div>
+            </div>
+          </div>
+          <p id="decide-val-computer" class="roll-result-val">-</p>
+          <button id="btn-roll-decide-computer" class="btn btn-disabled" disabled>대기 중...</button>
+        </div>
+      </div>
+
+      <div id="decide-result-msg" class="decide-result-msg">
+        주사위를 굴려서 순서를 정해보세요!
+      </div>
+      
+      <button id="btn-start-game" class="btn btn-success hidden" onclick="startMainGame()">게임 시작하기 ➔</button>
+    </div>
+
+    <!-- 3. MAIN GAME PLAY SCREEN (메인 게임 화면) -->
+    <div id="screen-game" class="screen">
+      <!-- Status Header -->
+      <div class="game-status-bar">
+        <div class="status-round">
+          <span>라운드</span>
+          <span id="current-round" class="highlight">1 / 5</span>
+        </div>
+        <div class="difficulty-badge" id="current-difficulty-badge">쉬운</div>
+        <div class="status-scoreboard">
+          <div class="score-item student">
+            <span class="label">나 (학생)</span>
+            <span id="score-student" class="score">0</span>
+          </div>
+          <div class="score-divider">:</div>
+          <div class="score-item computer">
+            <span class="label">컴퓨터</span>
+            <span id="score-computer" class="score">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Game Arena -->
+      <div class="game-arena">
+        <!-- Student Panel (Left) -->
+        <div class="arena-panel player-panel" id="panel-player">
+          <div class="panel-header">나 (학생)</div>
+          <div class="dice-section">
+            <div class="dice-wrapper-small">
+              <div id="dice-game-player" class="dice-3d">
+                <div class="face front">1</div>
+                <div class="face back">6</div>
+                <div class="face right">2</div>
+                <div class="face left">5</div>
+                <div class="face top">3</div>
+                <div class="face bottom">4</div>
+              </div>
+            </div>
+            <button id="btn-game-roll-player" class="btn btn-primary" onclick="rollGamePlayer()">주사위 던지기</button>
+          </div>
+          <div class="player-turn-indicator" id="turn-ind-player">내 차례!</div>
+        </div>
+
+        <!-- AI Robot Display (Center) -->
+        <div class="arena-panel robot-panel">
+          <div class="robot-glow-back"></div>
+          <div class="robot-avatar-large">
+            <svg id="main-robot" viewBox="0 0 200 200" class="floating">
+              <!-- Antenna -->
+              <rect x="92" y="15" width="16" height="30" rx="4" fill="#64748b" stroke="#334155" stroke-width="4"/>
+              <circle cx="100" cy="15" r="14" fill="#38bdf8" id="robot-antenna-light" class="glow-cyan"/>
+              
+              <!-- Ears -->
+              <rect x="35" y="80" width="15" height="40" rx="5" fill="#475569" stroke="#334155" stroke-width="4"/>
+              <rect x="150" y="80" width="15" height="40" rx="5" fill="#475569" stroke="#334155" stroke-width="4"/>
+              
+              <!-- Neck -->
+              <rect x="85" y="125" width="30" height="20" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="4"/>
+              
+              <!-- Head Body -->
+              <rect x="45" y="45" width="110" height="90" rx="20" fill="#f8fafc" stroke="#334155" stroke-width="6"/>
+              
+              <!-- Face Screen -->
+              <rect x="58" y="58" width="84" height="60" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3" id="robot-screen"/>
+              
+              <!-- Eyes (Default/Smile/Sad/Thinking) -->
+              <!-- Left Eye -->
+              <path id="robot-eye-l" d="M 70 88 Q 78 80 86 88" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+              <!-- Right Eye -->
+              <path id="robot-eye-r" d="M 114 88 Q 122 80 130 88" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+              
+              <!-- Mouth -->
+              <path id="robot-mouth" d="M 88 106 Q 100 114 112 106" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="robot-name">AI 로봇 '성실이'</div>
+        </div>
+
+        <!-- Computer Panel (Right) -->
+        <div class="arena-panel computer-panel" id="panel-computer">
+          <div class="panel-header">컴퓨터</div>
+          <div class="dice-section">
+            <div class="dice-wrapper-small">
+              <div id="dice-game-computer" class="dice-3d">
+                <div class="face front">1</div>
+                <div class="face back">6</div>
+                <div class="face right">2</div>
+                <div class="face left">5</div>
+                <div class="face top">3</div>
+                <div class="face bottom">4</div>
+              </div>
+            </div>
+            <button id="btn-game-roll-computer" class="btn btn-disabled" disabled>주사위 대기</button>
+          </div>
+          <div class="player-turn-indicator" id="turn-ind-computer">컴퓨터 차례</div>
+        </div>
+      </div>
+
+      <!-- Dialogue Bubble -->
+      <div class="speech-bubble-container">
+        <div id="speech-bubble" class="speech-bubble">
+          안녕하세요! 저는 성실이입니다. 게임 시작을 기다리고 있어요.
+        </div>
+      </div>
+
+      <!-- Interactive Input Area -->
+      <div class="input-arena" id="input-arena">
+        <!-- Prompt guide -->
+        <div id="mission-guide" class="mission-guide">
+          주사위를 던져 미션을 시작해 주세요!
+        </div>
+
+        <!-- Easy Mode input content (Cards) -->
+        <div id="easy-input-group" class="input-group-content hidden">
+          <div class="word-slots" id="easy-slots">
+            <!-- Slot boxes will appear here dynamically -->
+          </div>
+          <div class="card-selection-area" id="easy-cards-container">
+            <!-- Clickable word cards will appear here -->
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-warning" onclick="resetEasySelection()">다시 선택</button>
+            <button class="btn btn-success" id="btn-submit-easy" onclick="submitEasyAnswer()">미션 완료! ➔</button>
+          </div>
+        </div>
+
+        <!-- Hard Mode input content (Text input with exact slot sizes) -->
+        <div id="hard-input-group" class="input-group-content hidden">
+          <div class="word-slots" id="hard-slots">
+            <!-- Target visual layout of text lengths -->
+          </div>
+          <div class="text-input-row">
+            <input type="text" id="text-answer-input" placeholder="정답을 입력하세요" autocomplete="off" oninput="onHardInputChanged(this)">
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-success" id="btn-submit-hard" onclick="submitHardAnswer()">미션 완료! ➔</button>
+          </div>
+        </div>
+
+        <!-- Control Action Area (General buttons e.g., computer turn start) -->
+        <div id="control-input-group" class="input-group-content">
+          <button id="btn-next-step" class="btn btn-primary hidden" onclick="proceedNextStep()">다음 진행하기 ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. FINAL RESULT SCREEN (결과 화면) -->
+    <div id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="trophy-icon">🏆</div>
+        <h2 id="result-title">게임 종료!</h2>
+      </div>
+
+      <div class="result-box">
+        <div class="final-score-row">
+          <div class="final-score student">
+            <span class="label">나 (학생)</span>
+            <span id="final-score-student" class="score">0</span>
+          </div>
+          <div class="final-vs">VS</div>
+          <div class="final-score computer">
+            <span class="label">컴퓨터</span>
+            <span id="final-score-computer" class="score">0</span>
+          </div>
+        </div>
+        <p id="final-verdict" class="final-verdict">축하합니다! 학생이 승리했습니다!</p>
+        
+        <!-- Cooperative Class Sincerity Index -->
+        <div id="cooperative-score-box" class="cooperative-score-box">
+          <p>🤝 우리 교실의 합산 성실 지수: <strong id="classroom-sincerity-score" class="highlight">0점</strong></p>
+          <div class="sincerity-progress-bar">
+            <div id="sincerity-progress" class="sincerity-progress" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sincerity Certificate Entry Section -->
+      <div class="certificate-entry-box" id="certificate-entry-box">
+        <h3>🎓 성실 수료증 받기</h3>
+        <p>나의 이름을 입력하여 예쁜 성실 수료증을 완성해보세요!</p>
+        <div class="name-input-row">
+          <input type="text" id="student-name-input" placeholder="이름 입력 (예: 홍길동)" maxlength="10">
+          <button class="btn btn-success" onclick="generateCertificate()">수료증 발급하기 ➔</button>
+        </div>
+      </div>
+
+      <!-- Sincerity Certificate Display (Initially Hidden) -->
+      <div id="certificate-card" class="certificate-card hidden">
+        <div class="certificate-border-outer">
+          <div class="certificate-border-inner">
+            <div class="certificate-header">성실 수료증</div>
+            <div class="certificate-recipient">
+              성명: <span id="cert-name">홍길동</span>
+            </div>
+            <div class="certificate-body">
+              위 어린이는 인공지능 로봇 '성실이'와 함께하는 주사위 대결에서 올바른 행동을 선택하고, 스스로의 성실한 성장을 다짐하며 아래의 행동들을 약속하였으므로 이 성실 수료증을 수여합니다.
+            </div>
+            <div class="certificate-promises">
+              <strong>나의 성실 생활 약속:</strong>
+              <ul id="cert-promises-list">
+                <!-- Dynamically populated from correct answers -->
+              </ul>
+            </div>
+            <div class="certificate-date" id="cert-date">
+              2026년 6월 17일
+            </div>
+            <div class="certificate-footer">
+              <div class="seal-container">
+                <div class="certificate-seal">성실</div>
+              </div>
+              <span class="authority">AI 로봇 주사위 대결 교육 연합</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-print" onclick="printCertificate()">🖨️ 수료증 인쇄 / 파일로 저장</button>
+      </div>
+
+      <div class="moral-review-box">
+        <h3>💡 오늘 배운 도덕 공부 정리</h3>
+        <p class="moral-summary">
+          인공지능 로봇은 우리의 <strong>성실한 생활을 도와주는 보조자</strong>입니다. 아침에 잠을 깨워주거나(기상 알림), 책을 읽으라고 알려주는(독서 알림) 일 등은 성실한 나를 만드는 데 큰 도움을 줍니다.<br><br>
+          하지만 숙제를 대신 해주거나, 시험을 대신 봐주는 것과 같이 <strong>스스로 해야 할 행동을 모두 시키는 것</strong>은 나의 성실한 성장을 방해하고 비도덕적인 습관을 만듭니다. 성실함은 오직 나의 행동을 통해 길러진다는 것을 기억합시다!
+        </p>
+      </div>
+
+      <div class="result-controls">
+        <button class="btn btn-primary" onclick="restartGame()">처음으로 가기</button>
+      </div>
+    </div>
+
+    <!-- 5. MULTIPLAYER LOBBY SCREEN (멀티플레이 로비 화면) -->
+    <div id="screen-lobby" class="screen">
+      <div class="lobby-header">
+        <h2>👥 친구 대결 대기실</h2>
+        <p class="subtitle">온라인인 친구에게 대결을 신청하거나, 친구의 도전을 기다려보세요!</p>
+      </div>
+      
+      <div class="lobby-main-box">
+        <div class="my-status-box">
+          <h3>내 정보</h3>
+          <div class="my-info-row">
+            <span class="my-name-label">닉네임: <strong id="my-lobby-name">-</strong></span>
+            <div class="my-diff-select">
+              <span>나의 난이도 설정:</span>
+              <select id="lobby-difficulty-select" onchange="updateLobbyDifficulty()">
+                <option value="easy">쉬운 단계</option>
+                <option value="hard">어려운 단계</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div class="lobby-instructions">
+          <h3>🎮 멀티플레이 규칙</h3>
+          <ul>
+            <li>오른쪽 '접속 중인 친구' 목록에서 대기 중인 친구 옆의 <strong>대결 신청</strong> 버튼을 눌러보세요.</li>
+            <li>상대방이 신청을 수락하면 자동으로 선/후공 결정 화면으로 넘어갑니다.</li>
+            <li>대결은 신청한 사람이 설정한 난이도(쉬운/어려운)로 진행됩니다.</li>
+            <li>실시간 주사위 대결에서 높은 도덕성을 발휘하여 승리하고, 점수 랭킹에 도전해 보세요!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    </div> <!-- End of game-main-content -->
+    
+    <!-- game-sidebar -->
+    <div id="game-sidebar" class="game-sidebar hidden">
+      <div class="sidebar-section online-users-section">
+        <h3>🟢 접속 중인 친구</h3>
+        <ul id="online-users-list">
+          <li class="empty-list">접속자가 없습니다.</li>
+        </ul>
+      </div>
+      <div class="sidebar-section leaderboard-section">
+        <h3>🏆 실시간 랭킹 (Top 10)</h3>
+        <ol id="leaderboard-list">
+          <li class="empty-list">랭킹 데이터가 없습니다.</li>
+        </ol>
+      </div>
+    </div>
+  </div> <!-- End of game-layout-wrapper -->
+  </div> <!-- End of game-container -->
+
+  <!-- Match Invite Modal -->
+  <div id="invite-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-icon">✉️</span>
+        <h3>대결 신청이 도착했습니다!</h3>
+      </div>
+      <p id="invite-msg"><strong>홍길동</strong> 학생이 대결을 신청했습니다. 수락하시겠습니까?</p>
+      <div class="modal-actions">
+        <button class="btn btn-warning" onclick="declineInvite()">거절</button>
+        <button class="btn btn-success" onclick="acceptInvite()">수락</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs (v10.8.0) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <!-- Main Game Script -->
+  <script src="game.js"></script>
+</body>
+</html>
